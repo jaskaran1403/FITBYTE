@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FITBYTE Secure Checkout</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:'Poppins', sans-serif;
+    background:#f4f6f2;
+}
+
+.container{
+    max-width:450px;
+    margin:60px auto;
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+
+h2{
+    text-align:center;
+}
+
+.total{
+    text-align:center;
+    font-weight:600;
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-bottom:15px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    font-size:14px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:25px;
+    background:#2f5e2f;
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#244b24;
+}
+
+.processing{
+    text-align:center;
+    margin-top:20px;
+    display:none;
+}
+
+.success{
+    text-align:center;
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Secure Payment</h2>
+
+<div class="total">
+Total Amount: ₹<span id="amount"></span>
+</div>
+
+<input type="text" id="cardNumber" placeholder="Card Number (16 digits)">
+<input type="text" id="expiry" placeholder="MM/YY">
+<input type="password" id="cvv" placeholder="CVV">
+
+<button onclick="processPayment()">Pay Now</button>
+
+<div class="processing" id="processing">
+Processing Payment...
+</div>
+
+<div class="success" id="success">
+<h3>Payment Successful 🎉</h3>
+<p>Thank you for shopping with FITBYTE</p>
+<button onclick="goHome()">Return to Store</button>
+</div>
+
+</div>
+
+<script>
+
+const amount = localStorage.getItem("totalAmount");
+document.getElementById("amount").innerText = amount || 0;
+
+function processPayment(){
+    const card = document.getElementById("cardNumber").value;
+    const cvv = document.getElementById("cvv").value;
+
+    if(card.length !== 16 || cvv.length < 3){
+        alert("Please enter valid card details.");
+        return;
+    }
+
+    document.getElementById("processing").style.display="block";
+
+    setTimeout(()=>{
+        document.getElementById("processing").style.display="none";
+        document.getElementById("success").style.display="block";
+        localStorage.removeItem("totalAmount");
+    }, 2000);
+}
+
+function goHome(){
+    window.location.href="index.html";
+}
+</script>
+
+</body>
+</html>

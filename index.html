@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FITBYTE Store</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --green:#2f5e2f;
+    --light:#f4f6f2;
+    --accent:#ff8c00;
+    --darkbg:#121212;
+    --darkcard:#1f1f1f;
+}
+
+body{
+    margin:0;
+    font-family:'Poppins', sans-serif;
+    background:var(--light);
+    transition:0.3s;
+}
+
+.dark{
+    background:var(--darkbg);
+    color:white;
+}
+
+nav{
+    background:var(--green);
+    color:white;
+    padding:18px;
+    text-align:center;
+    position:relative;
+}
+
+nav h1{
+    margin:0;
+    font-weight:700;
+    letter-spacing:1px;
+}
+
+.nav-right{
+    position:absolute;
+    right:20px;
+    top:50%;
+    transform:translateY(-50%);
+}
+
+nav button{
+    padding:7px 14px;
+    border:none;
+    background:var(--accent);
+    color:white;
+    border-radius:20px;
+    cursor:pointer;
+    margin-left:8px;
+}
+
+.container{
+    padding:40px 5%;
+}
+
+h2{
+    text-align:center;
+    margin-bottom:30px;
+    color:var(--green);
+}
+
+.dark h2{
+    color:#9be29b;
+}
+
+.filters{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.filters button{
+    margin:5px;
+    padding:8px 16px;
+    border:none;
+    background:var(--green);
+    color:white;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+.products{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:25px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    transition:0.3s;
+    text-align:center;
+}
+
+.card:hover{
+    transform:translateY(-6px);
+}
+
+.dark .card{
+    background:var(--darkcard);
+}
+
+.card img{
+    width:100%;
+    height:180px;
+    object-fit:contain;
+}
+
+.card button{
+    margin-top:12px;
+    padding:8px 16px;
+    border:none;
+    background:var(--accent);
+    color:white;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+/* CART */
+.cart{
+    position:fixed;
+    right:0;
+    top:0;
+    width:320px;
+    height:100%;
+    background:white;
+    box-shadow:-4px 0 20px rgba(0,0,0,0.25);
+    padding:20px;
+    transform:translateX(100%);
+    transition:0.3s;
+    overflow-y:auto;
+    z-index:1000;
+}
+
+.dark .cart{
+    background:var(--darkcard);
+}
+
+.cart.open{
+    transform:translateX(0);
+}
+
+.cart-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.back-btn{
+    background:none;
+    border:none;
+    font-size:16px;
+    cursor:pointer;
+    color:var(--green);
+    font-weight:600;
+}
+
+.dark .back-btn{
+    color:#9be29b;
+}
+
+.cart-item{
+    margin-bottom:15px;
+    border-bottom:1px solid #ddd;
+    padding-bottom:10px;
+}
+
+.dark .cart-item{
+    border-color:#333;
+}
+
+.cart-item button{
+    margin:3px;
+    padding:4px 8px;
+    border:none;
+    border-radius:5px;
+    background:var(--green);
+    color:white;
+    cursor:pointer;
+}
+
+.remove-btn{
+    background:#c0392b !important;
+}
+
+.empty-cart{
+    text-align:center;
+    opacity:0.7;
+    margin-top:40px;
+    font-size:16px;
+}
+
+footer{
+    background:var(--green);
+    color:white;
+    text-align:center;
+    padding:15px;
+    margin-top:50px;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <h1>FITBYTE HEALTHY SNACKS</h1>
+    <div class="nav-right">
+        🛒 <span id="cart-count">0</span>
+        <button onclick="toggleCart()">Cart</button>
+        <button onclick="toggleDark()">Dark</button>
+    </div>
+</nav>
+
+<div class="container">
+    <h2>Smart Fuel for Smarter Living</h2>
+
+    <div class="filters">
+        <button onclick="filterProducts('all')">All</button>
+        <button onclick="filterProducts('Protein Bars')">Protein Bars</button>
+        <button onclick="filterProducts('Chips')">Chips</button>
+    </div>
+
+    <div class="products" id="product-list"></div>
+</div>
+
+<div class="cart" id="cart">
+    <div class="cart-header">
+        <button class="back-btn" onclick="toggleCart()">⬅ Back</button>
+        <h3>Your Cart</h3>
+    </div>
+    <hr>
+
+    <div id="cart-items"></div>
+
+    <div class="empty-cart" id="empty-cart">
+        🛒 Your cart is empty
+    </div>
+
+    <h4>Total: ₹<span id="total">0</span></h4>
+    <button onclick="goToCheckout()">Checkout</button>
+</div>
+
+<footer>
+© 2026 FITBYTE
+</footer>
+
+<script>
+const products = [
+{ id:1, name:"Chocolate Protein Bar (15g)", category:"Protein Bars", price:90, image:"images/chocolate-bar.png" },
+{ id:2, name:"Coffee Protein Bar (15g)", category:"Protein Bars", price:120, image:"images/coffee-bar.png" },
+{ id:3, name:"Millet Chips", category:"Chips", price:65, image:"images/millet-chips.png" }
+];
+
+let cart = [];
+
+function displayProducts(list){
+    const container=document.getElementById("product-list");
+    container.innerHTML="";
+    list.forEach(product=>{
+        container.innerHTML+=`
+        <div class="card">
+            <img src="${product.image}">
+            <h4>${product.name}</h4>
+            <p>₹${product.price}</p>
+            <button onclick="addToCart(${product.id})">Add to Cart</button>
+        </div>`;
+    });
+}
+
+function filterProducts(category){
+    if(category==="all") displayProducts(products);
+    else displayProducts(products.filter(p=>p.category===category));
+}
+
+function addToCart(id){
+    const existing=cart.find(item=>item.id===id);
+    if(existing) existing.quantity++;
+    else{
+        const product=products.find(p=>p.id===id);
+        cart.push({...product, quantity:1});
+    }
+    updateCart();
+}
+
+function updateCart(){
+    const cartItems=document.getElementById("cart-items");
+    const empty=document.getElementById("empty-cart");
+    cartItems.innerHTML="";
+    let total=0;
+
+    if(cart.length===0){
+        empty.style.display="block";
+    } else {
+        empty.style.display="none";
+    }
+
+    cart.forEach(item=>{
+        total+=item.price*item.quantity;
+        cartItems.innerHTML+=`
+        <div class="cart-item">
+            <strong>${item.name}</strong><br>
+            ₹${item.price} × ${item.quantity}<br>
+            <button onclick="changeQty(${item.id},1)">+</button>
+            <button onclick="changeQty(${item.id},-1)">−</button>
+            <button class="remove-btn" onclick="removeItem(${item.id})">🗑️</button>
+        </div>`;
+    });
+
+    document.getElementById("cart-count").innerText=
+        cart.reduce((sum,item)=>sum+item.quantity,0);
+
+    document.getElementById("total").innerText=total;
+}
+
+function changeQty(id,change){
+    const item=cart.find(p=>p.id===id);
+    item.quantity+=change;
+    if(item.quantity<=0) removeItem(id);
+    updateCart();
+}
+
+function removeItem(id){
+    cart=cart.filter(p=>p.id!==id);
+    updateCart();
+}
+
+function toggleCart(){
+    document.getElementById("cart").classList.toggle("open");
+}
+
+function toggleDark(){
+    document.body.classList.toggle("dark");
+}
+
+function goToCheckout(){
+    const totalAmount = cart.reduce((sum,item)=>sum+item.price*item.quantity,0);
+    localStorage.setItem("totalAmount", totalAmount);
+    window.location.href="checkout.html";
+}
+
+displayProducts(products);
+</script>
+
+</body>
+</html>
